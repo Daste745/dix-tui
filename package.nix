@@ -29,7 +29,7 @@ rustPlatform.buildRustPackage {
   meta = {
     description = "TUI for diffing nix systems";
     homepage = "https://github.com/daste745/dix-tui";
-    license = lib.licenses.mit;
+    license = lib.licenses.gpl3Plus;
     mainProgram = "dix-tui";
     maintainers = [ ];
   };
