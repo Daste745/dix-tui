@@ -30,19 +30,19 @@ pub fn run(mut terminal: DefaultTerminal, state: &mut TuiState) -> Result<()> {
             match key.code {
                 KeyCode::Char('j') | KeyCode::Down => match state.selected_pane {
                     Pane::Profiles => state.handle_profile_selection(ProfilesPaneState::next)?,
-                    Pane::Diff => state.diff_pane.scroll_state.next(),
+                    Pane::Diff => state.diff_pane.next(),
                 },
                 KeyCode::Char('k') | KeyCode::Up => match state.selected_pane {
                     Pane::Profiles => state.handle_profile_selection(ProfilesPaneState::prev)?,
-                    Pane::Diff => state.diff_pane.scroll_state.prev(),
+                    Pane::Diff => state.diff_pane.prev(),
                 },
                 KeyCode::Char('g') | KeyCode::Home => match state.selected_pane {
                     Pane::Profiles => state.handle_profile_selection(ProfilesPaneState::first)?,
-                    Pane::Diff => state.diff_pane.scroll_state.first(),
+                    Pane::Diff => state.diff_pane.first(),
                 },
                 KeyCode::Char('G') | KeyCode::End => match state.selected_pane {
                     Pane::Profiles => state.handle_profile_selection(ProfilesPaneState::last)?,
-                    Pane::Diff => state.diff_pane.scroll_state.last(),
+                    Pane::Diff => state.diff_pane.last(),
                 },
                 KeyCode::Tab | KeyCode::Char('h') | KeyCode::Left => state.handle_prev_pane(),
                 KeyCode::BackTab | KeyCode::Char('l') | KeyCode::Right => state.handle_next_pane(),
@@ -63,16 +63,16 @@ enum Pane {
     Diff,
 }
 
-pub struct TuiState<'a> {
+pub struct TuiState {
     profiles: Vec<Profile>,
     selected_pane: Pane,
     show_debug: bool,
     profiles_pane: ProfilesPaneState,
-    diff_pane: DiffPaneState<'a>,
+    diff_pane: DiffPaneState,
     diff_cache: LruCache<(usize, usize), Diff>,
 }
 
-impl<'a> TuiState<'a> {
+impl TuiState {
     pub fn new(profiles: Vec<Profile>) -> Self {
         let profile_count = profiles.len();
 
@@ -115,22 +115,16 @@ impl<'a> TuiState<'a> {
 
     /// Pushes the new diff content into the cache.
     fn update_diff_content(&mut self) -> Result<()> {
-        self.diff_pane.scroll_state.first();
+        self.diff_pane.list_state.select_first();
 
         let cache_key = self.profiles_pane.selected();
-        if let Some(diff) = self.diff_cache.get(&cache_key) {
-            self.diff_pane.scroll_state = self
-                .diff_pane
-                .scroll_state
-                .content_length(diff.formatted_report.lines().count());
+        if self.diff_cache.contains(&cache_key) {
             return Ok(());
         }
 
         let (old, new) = self.selected_profiles();
         let diff = Diff::new(old.to_owned(), new.to_owned())?;
-        let content_length = diff.formatted_report.lines().count();
         self.diff_cache.put(cache_key, diff);
-        self.diff_pane.scroll_state = self.diff_pane.scroll_state.content_length(content_length);
 
         Ok(())
     }
@@ -226,11 +220,12 @@ fn render_pane_content(
             frame.render_stateful_widget(pane, block.inner(area), &mut state.profiles_pane);
         }
         Pane::Diff => {
-            let diff = state.diff_cache.get(&state.profiles_pane.selected());
+            let cache_key = state.profiles_pane.selected();
+            let diff = state.diff_cache.get(&cache_key);
             frame.render_stateful_widget(
-                DiffPane::default(),
+                DiffPane::new(diff),
                 block.inner(area),
-                &mut state.diff_pane.with_diff(diff),
+                &mut state.diff_pane,
             );
         }
     }
