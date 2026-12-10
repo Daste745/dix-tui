@@ -9,9 +9,9 @@ use crate::profile::Profile;
 
 #[derive(Debug)]
 pub struct Diff {
-    old: Profile,
-    new: Profile,
-    report: DiffReport,
+    pub old: Profile,
+    pub new: Profile,
+    pub report: DiffReport,
     /// Full output of `display_diff`
     pub formatted_report: String,
     /// `PATHS: old -> new (+x, -y)`
