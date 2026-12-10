@@ -201,7 +201,6 @@ dependencies = [
  "misstep",
  "ratatui",
  "size",
- "yansi",
 ]
 
 [[package]]
