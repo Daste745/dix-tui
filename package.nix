@@ -3,6 +3,7 @@
   pkg-config,
   rustPlatform,
   sqlite,
+  versionCheckHook,
   rev ? "dirty",
 }:
 let
@@ -21,9 +22,10 @@ rustPlatform.buildRustPackage {
 
   buildType = "release";
 
-  nativeBuildInputs = [ pkg-config ];
+  nativeBuildInputs = [ pkg-config versionCheckHook ];
   buildInputs = [ sqlite ];
 
+  doInstallCheck = true;
   strictDeps = true;
 
   meta = {
