@@ -15,3 +15,6 @@ ratatui = { version = "0.30.2", default-features = false, features = [
 ] }
 size = "0.6.0"
 yansi = { version = "1.0.1", features = ["detect-env", "detect-tty"] }
+
+[profile.release]
+lto = "fat"
