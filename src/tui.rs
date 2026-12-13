@@ -65,6 +65,7 @@ enum Pane {
 
 pub struct TuiState {
     profiles: Vec<Profile>,
+    nix_store: dix::Store,
     selected_pane: Pane,
     show_debug: bool,
     profiles_pane: ProfilesPaneState,
@@ -74,10 +75,12 @@ pub struct TuiState {
 
 impl TuiState {
     pub fn new(profiles: Vec<Profile>) -> Self {
+        let nix_store = dix::Store::open();
         let profile_count = profiles.len();
 
         Self {
             profiles,
+            nix_store,
             selected_pane: Pane::Profiles,
             show_debug: false,
             profiles_pane: ProfilesPaneState::new(profile_count),
@@ -123,7 +126,7 @@ impl TuiState {
         }
 
         let (old, new) = self.selected_profiles();
-        let diff = Diff::new(old.to_owned(), new.to_owned())?;
+        let diff = Diff::new(old.to_owned(), new.to_owned(), &self.nix_store)?;
         self.diff_cache.put(cache_key, diff);
 
         Ok(())
