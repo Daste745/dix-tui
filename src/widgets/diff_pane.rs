@@ -8,7 +8,7 @@ use ratatui::{
         Modifier, Stylize,
     },
     symbols::merge::MergeStrategy,
-    text::{Line, Span, Text, ToSpan},
+    text::{Line, Span, Text, ToLine, ToSpan},
     widgets::{
         Block, BorderType, Borders, List, ListState, Scrollbar, ScrollbarOrientation,
         ScrollbarState, StatefulWidget, Widget,
@@ -120,8 +120,19 @@ fn render_report(area: Rect, buf: &mut Buffer, diff_lines: Vec<Line>, list_state
     ]));
 
     let diff_lines_len = diff_lines.len();
-    let list = List::new(diff_lines).highlight_style(Modifier::BOLD);
-    StatefulWidget::render(list, content, buf, list_state);
+    if diff_lines_len == 0 {
+        let text = Text::from(vec![
+            "NO PACKAGE DIFFS".to_line(),
+            "profiles are identical".to_line(),
+        ])
+        .dim()
+        .centered();
+        let area = content.centered_vertically(Constraint::Length(text.height() as u16));
+        text.render(area, buf);
+    } else {
+        let list = List::new(diff_lines).highlight_style(Modifier::BOLD);
+        StatefulWidget::render(list, content, buf, list_state);
+    }
 
     let scrollbar = Scrollbar::new(ScrollbarOrientation::VerticalRight);
     let mut scrollbar_state =
