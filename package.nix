@@ -6,13 +6,18 @@
   rev ? "dirty",
 }:
 let
-  cargoToml = lib.importTOML ./Cargo.toml;
+  inherit (lib.trivial) importTOML;
+  inherit (lib.sources) cleanSource;
+  cargoToml = importTOML ./Cargo.toml;
 in
 rustPlatform.buildRustPackage {
   pname = "dix-tui";
   version = "${cargoToml.package.version}-${rev}";
 
-  src = ./.;
+  __structuredAttrs = true;
+
+  # TODO)) Exclude .zed, .envrc, assets, etc.
+  src = cleanSource ./.;
 
   cargoLock = {
     lockFile = ./Cargo.lock;
