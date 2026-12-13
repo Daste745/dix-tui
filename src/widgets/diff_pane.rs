@@ -1,13 +1,17 @@
-use std::cmp::Ordering;
+use std::{cmp::Ordering, num::NonZeroUsize};
 
 use dix::{
     ChangeKind, DerivationSelectionStatus, DiffStatus, PackageDiff, PackageSizeDelta, PathStats,
-    RenderOptions, Size,
+    RenderOptions, Size, Version, VersionDiff,
 };
+use itertools::intersperse;
 use ratatui::{
     buffer::Buffer,
     layout::{Constraint, Layout, Rect},
-    style::{Color, Modifier, Stylize},
+    style::{
+        Color::{self},
+        Modifier, Style, Stylize,
+    },
     symbols::merge::MergeStrategy,
     text::{Line, Span, Text, ToSpan},
     widgets::{
@@ -231,7 +235,8 @@ fn diff_line(diff: &PackageDiff) -> Line<'_> {
             diff.name.to_span().dim()
         }
     };
-    Line::from(vec![
+
+    let mut parts = vec![
         "[".into(),
         status_char(diff.status()),
         selection_char(diff.selection),
@@ -239,9 +244,36 @@ fn diff_line(diff: &PackageDiff) -> Line<'_> {
         name,
         // TODO)) Align all lines to the max name width
         " ".into(),
-        fmt_package_size_delta(diff.size),
-        // TODO)) Version and size delta
-    ])
+    ];
+
+    let mut wrote_version_diffs = false;
+    if let Some(change) = &diff.change {
+        let (old_versions, new_versions) =
+            fmt_version_diffs(&change.versions, change.has_omitted_versions);
+
+        let sep = if !old_versions.is_empty() && !new_versions.is_empty() {
+            Some(" -> ".to_span())
+        } else {
+            None
+        };
+
+        parts.extend(intersperse(old_versions, vec![", ".into()]).flatten());
+        if let Some(sep) = sep {
+            parts.push(sep);
+        }
+        parts.extend(intersperse(new_versions, vec![", ".into()]).flatten());
+
+        wrote_version_diffs = true;
+    }
+
+    if let Some(size_delta) = fmt_package_size_delta(diff.size) {
+        if wrote_version_diffs {
+            parts.push(", ".into())
+        }
+        parts.push(size_delta);
+    }
+
+    Line::from(parts)
 }
 
 /// See `dix::render::status_char`
@@ -284,17 +316,134 @@ const fn status_group(status: DiffStatus) -> StatusGroup {
     }
 }
 
+type FormattedVersion<'a> = Vec<Span<'a>>;
+
+/// Build a vec of formatted spans for old and new versions
+///
+/// See `dix::render::fmt_version_diffs`
+fn fmt_version_diffs(
+    diffs: &[VersionDiff],
+    has_omitted_versions: bool,
+) -> (Vec<FormattedVersion<'_>>, Vec<FormattedVersion<'_>>) {
+    let mut old_parts: Vec<FormattedVersion> = Vec::new();
+    let mut new_parts: Vec<FormattedVersion> = Vec::new();
+
+    for diff in diffs {
+        match diff {
+            VersionDiff::Removed(old) => new_parts.push(fmt_version_with_amount(
+                old.version.as_ref(),
+                old.amount,
+                Color::Red,
+                Color::Red,
+            )),
+            VersionDiff::Added(new) => new_parts.push(fmt_version_with_amount(
+                new.version.as_ref(),
+                new.amount,
+                Color::Green,
+                Color::Green,
+            )),
+            VersionDiff::Changed { old, new } => {
+                if old == new {
+                    continue;
+                }
+
+                let (old_amount_color, new_amount_color) = if old.amount == new.amount {
+                    (Color::Yellow, Color::Yellow)
+                } else {
+                    (Color::Red, Color::Green)
+                };
+                let (old_version, new_version) = match (&old.version, &new.version) {
+                    (Some(old), Some(new)) => (Some(old), Some(new)),
+                    _ => (old.version.as_ref(), new.version.as_ref()),
+                };
+
+                // TODO)) Color changed version segment pairs, not the whole version,
+                //        like `dix::render::fmt_single_version_diff`
+                old_parts.push(fmt_version_with_amount(
+                    old_version,
+                    old.amount,
+                    Color::Red,
+                    old_amount_color,
+                ));
+                new_parts.push(fmt_version_with_amount(
+                    new_version,
+                    new.amount,
+                    Color::Green,
+                    new_amount_color,
+                ));
+            }
+            VersionDiff::AmountChanged {
+                version,
+                old_amount,
+                new_amount,
+            } => {
+                old_parts.push(fmt_version_with_amount(
+                    version.as_ref(),
+                    *old_amount,
+                    Color::Yellow,
+                    Color::Red,
+                ));
+                new_parts.push(fmt_version_with_amount(
+                    version.as_ref(),
+                    *new_amount,
+                    Color::Yellow,
+                    Color::Green,
+                ));
+            }
+        }
+    }
+
+    if has_omitted_versions {
+        let unchanged = "<unchanged>".blue().italic();
+        old_parts.push(vec![unchanged.clone()]);
+        new_parts.push(vec![unchanged]);
+    }
+
+    (old_parts, new_parts)
+}
+
+/// Format a version number, e.g. `1.2.3`, or `<none>` if the version is none
+///
+/// See `dix::render::write_version``
+fn fmt_version<S: Into<Style>>(version: Option<&Version>, style: S) -> FormattedVersion<'_> {
+    // TODO)) Don't color dots, only version parts
+    match version {
+        Some(version) => vec![version.name.to_span().style(style)],
+        None => vec!["<none>".into()],
+    }
+}
+
+/// Format a version with an amount suffix, e.g. `1.2.3 ×3`
+///
+/// See `dix::render::write_amount_suffix`
+fn fmt_version_with_amount<'a, S: Into<Style>>(
+    version: Option<&'a Version>,
+    amount: NonZeroUsize,
+    version_style: S,
+    amount_style: S,
+) -> FormattedVersion<'a> {
+    let mut parts = fmt_version(version, version_style);
+    if amount.get() > 1 {
+        let amount = amount.get().to_string();
+        parts.push(" ×".into());
+        parts.push(Span::styled(amount, amount_style));
+    }
+    parts
+}
+
+/// Format a package size delta, e.g. `+1.2 MiB` or `-12.5 KiB`
+///
 /// See `dix::render::fmt_package_size_delta`
-fn fmt_package_size_delta(size: PackageSizeDelta) -> Span<'static> {
+fn fmt_package_size_delta(size: PackageSizeDelta) -> Option<Span<'static>> {
     if size.delta().bytes().abs() <= 8 * 1024 {
-        return Span::default();
+        return None;
     }
 
     let delta = size.delta();
     if delta.bytes() > 0 {
-        format!("+{delta}").light_cyan()
+        Some(format!("+{delta}").light_cyan())
     } else {
-        delta.to_string().magenta()
+        Some(delta.to_string().magenta())
     }
 }
 
