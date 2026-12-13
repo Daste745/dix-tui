@@ -20,6 +20,7 @@ impl Diff {
 }
 
 fn diff_paths(old_path: &Path, new_path: &Path) -> Result<DiffReport> {
+    // TODO)) Open the store once, not for each diff call
     let store = dix::Store::open();
     let old_snap = store.query_snapshot_document(old_path)?;
     let new_snap = store.query_snapshot_document(new_path)?;
