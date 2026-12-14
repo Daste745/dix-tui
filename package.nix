@@ -3,6 +3,7 @@
   pkg-config,
   rustPlatform,
   sqlite,
+  versionCheckHook,
   rev ? "dirty",
 }:
 let
@@ -15,6 +16,7 @@ rustPlatform.buildRustPackage {
   version = "${cargoToml.package.version}-${rev}";
 
   __structuredAttrs = true;
+  strictDeps = true;
 
   # TODO)) Exclude .zed, .envrc, assets, etc.
   src = cleanSource ./.;
@@ -29,7 +31,8 @@ rustPlatform.buildRustPackage {
   nativeBuildInputs = [ pkg-config ];
   buildInputs = [ sqlite ];
 
-  strictDeps = true;
+  doInstallCheck = true;
+  nativeInstallCheckInputs = [ versionCheckHook ];
 
   meta = {
     description = "TUI for diffing nix systems";
