@@ -1,17 +1,27 @@
 {
   inputs = {
     nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
+    nib = {
+      url = "github:manic-systems/nib";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
-    { self, nixpkgs, ... }:
+    {
+      self,
+      nixpkgs,
+      nib,
+    }:
     let
+      inherit (nixpkgs.lib) genAttrs;
       systems = [
         "aarch64-darwin"
         "aarch64-linux"
         "x86_64-linux"
       ];
-      eachSystem = f: nixpkgs.lib.genAttrs systems (system: f (import nixpkgs { inherit system; }));
+      pkgsFor = system: nixpkgs.legacyPackages.${system};
+      eachSystem = f: genAttrs systems (system: f (pkgsFor system));
       rev = self.shortRev or self.dirtyShortRev or "dirty";
     in
     {
@@ -36,10 +46,8 @@
             rust-analyzer
             rustc
             (rustfmt.override { asNightly = true; })
+            nib.packages.${pkgs.stdenv.hostPlatform.system}.default
           ];
-          shellHook = ''
-
-          '';
         };
       });
     };
