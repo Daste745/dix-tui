@@ -30,7 +30,7 @@ jobs:
         with:
           name: daste745
           authToken: "${{ secrets.CACHIX_AUTH_TOKEN }}"
-      - run: nix develop --command nib check
+      - run: nix develop .#ci --command nib check
   # TODO)) cargo check
   # TODO)) cargo clippy
   # TODO)) cargo fmt
