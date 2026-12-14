@@ -1,20 +1,5 @@
 {
   "nodes": {
-    "crane": {
-      "locked": {
-        "lastModified": 1796168165,
-        "narHash": "sha256-YWX0RjFUUEPLpV0YAtHc9YNWkcR8Y7RDJ97E5Dmo5gE=",
-        "owner": "ipetkov",
-        "repo": "crane",
-        "rev": "5b11710bb76ad7a97764dc630775a89d34d8c019",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ipetkov",
-        "repo": "crane",
-        "type": "github"
-      }
-    },
     "fenix": {
       "inputs": {
         "nixpkgs": [
@@ -39,18 +24,17 @@
     },
     "nib": {
       "inputs": {
-        "crane": "crane",
         "fenix": "fenix",
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1797205599,
-        "narHash": "sha256-b10u3FNT+rNQSt35cJGTMqf2yaAiOelxrqcbSJlhG5c=",
+        "lastModified": 1797242570,
+        "narHash": "sha256-xWyYm0+wrT8sLPLjBPy+1Ezr1xOA1fzJAnqj63KHu2E=",
         "owner": "manic-systems",
         "repo": "nib",
-        "rev": "4253875aba6cc162591b6f894ef32d7ddcff95cb",
+        "rev": "23d4016e826ee0fad2e29a2e5c285e53caf18db0",
         "type": "github"
       },
       "original": {
@@ -61,11 +45,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1792506237,
-        "narHash": "sha256-hVMDyAXU0kxRuG3GygbZkzf5x+aBNEC0NYEJ6KwHtD4=",
-        "rev": "5adc50831c259f87faeb09ddf930d43597197473",
+        "lastModified": 1797024251,
+        "narHash": "sha256-xAEEzGwcA8fmOi+Ru9FYV3NxOk5dY4TaR9F99weRPB4=",
+        "rev": "5845f98838c97f955775009bea141c8e442b692c",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixpkgs/nixpkgs-26.11pre1097770.5adc50831c25/nixexprs.tar.zst"
+        "url": "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1140914.5845f98838c9/nixexprs.tar.zst"
       },
       "original": {
         "type": "tarball",
