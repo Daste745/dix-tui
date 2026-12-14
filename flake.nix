@@ -46,6 +46,10 @@
             rust-analyzer
             rustc
             (rustfmt.override { asNightly = true; })
+          ];
+        };
+        ci = pkgs.mkShell {
+          packages = [
             nib.packages.${pkgs.stdenv.hostPlatform.system}.default
           ];
         };
