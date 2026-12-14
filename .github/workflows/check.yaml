@@ -27,3 +27,6 @@ jobs:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
           nix_path: nixpkgs=channel:nixos-unstable
       - run: nix develop --command nib check
+  # TODO)) cargo check
+  # TODO)) cargo clippy
+  # TODO)) cargo fmt
