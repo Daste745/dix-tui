@@ -1,6 +1,7 @@
 use std::num::NonZeroUsize;
 
 use dix::{DerivationSelectionStatus, DiffStatus, PackageSizeDelta, Version, VersionDiff};
+use itertools::intersperse;
 use ratatui::{
     style::{Color, Style, Stylize},
     text::{Span, ToSpan},
@@ -134,11 +135,19 @@ pub fn fmt_version_diffs(
 
 /// Format a version number, e.g. `1.2.3`, or `<none>` if the version is none
 ///
-/// See `dix::render::write_version``
-pub fn fmt_version<S: Into<Style>>(version: Option<&Version>, style: S) -> FormattedVersion<'_> {
-    // TODO)) Don't color dots, only version parts
+/// See `dix::render::write_version`
+pub fn fmt_version(version: Option<&Version>, style: impl Into<Style>) -> FormattedVersion<'_> {
+    let style = style.into();
     match version {
-        Some(version) => vec![version.name.to_span().style(style)],
+        // TODO)) Use `version.pieces`
+        Some(version) => {
+            let parts = version
+                .name
+                // FIXME)) All separators should be uncolored, see `dix::render::write_version_piece`
+                .split(".")
+                .map(|part| Span::styled(part, style));
+            intersperse(parts, ".".into()).collect()
+        }
         None => vec!["<none>".into()],
     }
 }
@@ -146,11 +155,11 @@ pub fn fmt_version<S: Into<Style>>(version: Option<&Version>, style: S) -> Forma
 /// Format a version with an amount suffix, e.g. `1.2.3 ×3`
 ///
 /// See `dix::render::write_amount_suffix`
-pub fn fmt_version_with_amount<'a, S: Into<Style>>(
+pub fn fmt_version_with_amount<'a>(
     version: Option<&'a Version>,
     amount: NonZeroUsize,
-    version_style: S,
-    amount_style: S,
+    version_style: impl Into<Style>,
+    amount_style: impl Into<Style>,
 ) -> FormattedVersion<'a> {
     let mut parts = fmt_version(version, version_style);
     if amount.get() > 1 {
