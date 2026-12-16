@@ -43,7 +43,7 @@ pub fn size_diff(size_old: &Size, size_new: &Size) -> Line<'static> {
     ])
 }
 
-/// Format a "hidden" note as `NOTE: 10 hidden`
+/// Format a "<n> hidden diff(s)" note with a keyboard shortcut hint
 ///
 /// See `dix::render::write_hidden_note`
 pub fn hidden_note(hidden: usize) -> Line<'static> {
@@ -51,6 +51,11 @@ pub fn hidden_note(hidden: usize) -> Line<'static> {
         "NOTE".bold(),
         ": ".into(),
         hidden.to_string().yellow(),
-        " hidden".into(),
+        format!(" {} hidden ", pluralize_diff(hidden)).into(),
+        "(press f to show)".dim(),
     ])
+}
+
+fn pluralize_diff(hidden: usize) -> &'static str {
+    if hidden == 1 { "diff" } else { "diffs" }
 }

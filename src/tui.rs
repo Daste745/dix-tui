@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use dix::RenderOptions;
 use lru::LruCache;
 use misstep::Result;
 use ratatui::{
@@ -49,6 +50,7 @@ pub fn run(mut terminal: DefaultTerminal, state: &mut TuiState) -> Result<()> {
                 KeyCode::Char(' ') if state.selected_pane == Pane::Profiles => {
                     state.handle_profile_selection(ProfilesPaneState::handle_pin_profile)?;
                 }
+                KeyCode::Char('f') => state.render_options.full = !state.render_options.full,
                 KeyCode::Char('`') => state.show_debug = !state.show_debug,
                 KeyCode::Char('q') | KeyCode::Esc => break Ok(()),
                 _ => {}
@@ -68,6 +70,7 @@ pub struct TuiState {
     nix_store: dix::Store,
     selected_pane: Pane,
     show_debug: bool,
+    render_options: RenderOptions,
     profiles_pane: ProfilesPaneState,
     diff_pane: DiffPaneState,
     diff_cache: LruCache<(usize, usize), Diff>,
@@ -83,6 +86,7 @@ impl TuiState {
             nix_store,
             selected_pane: Pane::Profiles,
             show_debug: false,
+            render_options: RenderOptions::default(),
             profiles_pane: ProfilesPaneState::new(profile_count),
             diff_pane: DiffPaneState::new(),
             // TODO)) Bound the LRU cache size to some reasonable value
@@ -226,7 +230,7 @@ fn render_pane_content(
             let cache_key = state.profiles_pane.selected();
             let diff = state.diff_cache.get(&cache_key);
             frame.render_stateful_widget(
-                DiffPane::new(diff),
+                DiffPane::new(diff, &state.render_options),
                 block.inner(area),
                 &mut state.diff_pane,
             );

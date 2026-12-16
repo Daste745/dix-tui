@@ -33,12 +33,10 @@ pub struct DiffPane<'a> {
 }
 
 impl<'a> DiffPane<'a> {
-    pub fn new(diff: Option<&'a Diff>) -> Self {
-        let options = RenderOptions::default();
-
+    pub fn new(diff: Option<&'a Diff>, render_options: &'a RenderOptions) -> Self {
         // TODO)) Cache this somewhere, to skip re-computing on each frame
         let (lines, hidden) = match diff {
-            Some(diff) => diff_lines(diff, options),
+            Some(diff) => diff_lines(diff, render_options),
             None => (Vec::new(), 0),
         };
         Self {
@@ -93,7 +91,8 @@ fn stats_text(diff: &Diff, hidden: usize) -> Text<'static> {
         size_diff(&diff.report.size_old, &diff.report.size_new),
     ];
 
-    // TODO)) Some way of showing hidden entries (e.g. key `f`)
+    // TODO)) Don't hide this completely when "full" view is enabled,
+    //        so it's clear that it's on and showing normally hidden entries.
     if hidden > 0 {
         lines.push(hidden_note(hidden));
     }
@@ -144,7 +143,7 @@ fn render_report(area: Rect, buf: &mut Buffer, diff_lines: Vec<Line>, list_state
     //        Because we handle left/right as changing panes.
 }
 
-fn diff_lines(diff: &Diff, options: RenderOptions) -> (Vec<Line<'_>>, usize) {
+fn diff_lines<'a>(diff: &'a Diff, options: &'a RenderOptions) -> (Vec<Line<'a>>, usize) {
     let mut diffs = diff.report.diffs.iter().collect::<Vec<_>>();
     diffs.sort_by(|a, b| {
         status_group(a.status())
