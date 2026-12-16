@@ -248,6 +248,7 @@ fn diff_line(diff: &PackageDiff, max_line_len: usize) -> Line<'_> {
             parts.push(", ".into())
         }
         parts.push(size_delta);
+        parts.push(format!(" ({})", diff.size.new).into());
     }
 
     Line::from(parts)
