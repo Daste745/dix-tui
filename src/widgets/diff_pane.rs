@@ -152,6 +152,12 @@ fn diff_lines(diff: &Diff, options: RenderOptions) -> (Vec<Line<'_>>, usize) {
             .then_with(|| a.name.cmp(&b.name))
             .then_with(|| a.status().cmp(&b.status()))
     });
+    let max_name_len = diffs
+        .iter()
+        .filter(|diff| diff_visible(diff, &options))
+        .map(|diff| diff.name.len())
+        .max()
+        .unwrap_or(0);
 
     let grouped = diffs.chunk_by(|a, b| status_group(a.status()) == status_group(b.status()));
     let mut lines = Vec::new();
@@ -182,7 +188,7 @@ fn diff_lines(diff: &Diff, options: RenderOptions) -> (Vec<Line<'_>>, usize) {
         lines.push(Line::from(vec![header, " ".into(), count.dim()]).bold());
 
         for diff in shown {
-            lines.push(diff_line(diff));
+            lines.push(diff_line(diff, max_name_len));
         }
     }
 
@@ -197,7 +203,7 @@ fn diff_visible(diff: &PackageDiff, options: &RenderOptions) -> bool {
         || diff.size.delta().bytes().abs() >= options.min_size_delta.bytes()
 }
 
-fn diff_line(diff: &PackageDiff) -> Line<'_> {
+fn diff_line(diff: &PackageDiff, max_line_len: usize) -> Line<'_> {
     let name = match diff.selection {
         DerivationSelectionStatus::Selected | DerivationSelectionStatus::NewlySelected => {
             diff.name.to_span()
@@ -213,8 +219,9 @@ fn diff_line(diff: &PackageDiff) -> Line<'_> {
         selection_char(diff.selection),
         "] ".into(),
         name,
-        // TODO)) Align all lines to the max name width
-        " ".into(),
+        // Pad by max_line_len - name_len, with always at least 1 space
+        " ".repeat(max_line_len.saturating_sub(diff.name.len()) + 1)
+            .into(),
     ];
 
     let mut wrote_version_diffs = false;
