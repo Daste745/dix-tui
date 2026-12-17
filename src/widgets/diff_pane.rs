@@ -248,7 +248,11 @@ fn diff_line(diff: &PackageDiff, max_line_len: usize) -> Line<'_> {
             parts.push(", ".into())
         }
         parts.push(size_delta);
-        parts.push(format!(" ({})", diff.size.new).into());
+        // Added/removed already show the size delta,
+        // so only show the new size for changed packages
+        if status_group(diff.status()) == StatusGroup::Changed {
+            parts.push(format!(" ({})", diff.size.new).into());
+        }
     }
 
     Line::from(parts)
