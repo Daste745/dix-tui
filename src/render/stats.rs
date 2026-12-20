@@ -56,6 +56,6 @@ pub fn hidden_note(hidden: usize) -> Line<'static> {
     ])
 }
 
-fn pluralize_diff(hidden: usize) -> &'static str {
+pub fn pluralize_diff(hidden: usize) -> &'static str {
     if hidden == 1 { "diff" } else { "diffs" }
 }

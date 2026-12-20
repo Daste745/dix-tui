@@ -22,7 +22,7 @@ use dix_tui::render::{
         StatusGroup, fmt_package_size_delta, fmt_version_diffs, selection_char, status_char,
         status_group,
     },
-    stats::{hidden_note, path_stats, size_diff},
+    stats::{hidden_note, path_stats, pluralize_diff, size_diff},
 };
 
 #[derive(Debug, Clone, Default)]
@@ -188,6 +188,18 @@ fn diff_lines<'a>(diff: &'a Diff, options: &'a RenderOptions) -> (Vec<Line<'a>>,
 
         for diff in shown {
             lines.push(diff_line(diff, max_name_len));
+        }
+
+        if group_hidden.len() > 0 {
+            lines.push(Line::from(
+                format!(
+                    "     {} {} hidden",
+                    group_hidden.len(),
+                    pluralize_diff(group_hidden.len())
+                )
+                .italic()
+                .dim(),
+            ));
         }
     }
 
