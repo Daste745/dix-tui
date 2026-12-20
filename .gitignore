@@ -1,6 +1,8 @@
+# MacOS
+.DS_Store
+
 # Direnv
 .direnv/
-.envrc.local
 
 # Nix
 result
