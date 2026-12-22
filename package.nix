@@ -15,6 +15,7 @@ rustPlatform.buildRustPackage {
   version = "${cargoToml.package.version}-${rev}";
 
   __structuredAttrs = true;
+  strictDeps = true;
 
   # TODO)) Exclude .zed, .envrc, assets, etc.
   src = cleanSource ./.;
@@ -25,11 +26,10 @@ rustPlatform.buildRustPackage {
   };
 
   buildType = "release";
+  doCheck = false; # No tests
 
   nativeBuildInputs = [ pkg-config ];
   buildInputs = [ sqlite ];
-
-  strictDeps = true;
 
   meta = {
     description = "TUI for diffing nix systems";
