@@ -56,3 +56,4 @@ in
 - [x] Total numbers next to "CHANGED", "ADDED", "REMOVED" sections - added in [dix 3.0.0](https://github.com/manic-systems/dix/releases/tag/v3.0.0)
 - [x] More info in diff pane header (e.g. "new # -> old #")
 - [ ] Historical diffs for deleted profiles (using [dix snapshots](https://github.com/manic-systems/dix#snapshots)?)
+- [ ] Diff sorting by size (https://github.com/manic-systems/dix/issues/120)

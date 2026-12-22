@@ -7,10 +7,10 @@ use ratatui::{
     DefaultTerminal, Frame,
     crossterm::event::{self, KeyCode},
     layout::{Constraint, Layout, Rect, Spacing},
-    style::{Color, Styled},
+    style::{Color, Styled, Stylize},
     symbols::merge::MergeStrategy,
-    text::Text,
-    widgets::{Block, BorderType},
+    text::{Line, Text, ToLine},
+    widgets::{Block, BorderType, Clear},
 };
 
 use crate::{
@@ -50,8 +50,14 @@ pub fn run(mut terminal: DefaultTerminal, state: &mut TuiState) -> Result<()> {
                 KeyCode::Char(' ') if state.selected_pane == Pane::Profiles => {
                     state.handle_profile_selection(ProfilesPaneState::handle_pin_profile)?;
                 }
-                KeyCode::Char('f') => state.render_options.full = !state.render_options.full,
+                KeyCode::Char('f') if state.selected_pane == Pane::Diff => {
+                    state.render_options.full = !state.render_options.full
+                }
                 KeyCode::Char('`') => state.show_debug = !state.show_debug,
+                KeyCode::Char('?') => state.show_help = !state.show_help,
+                KeyCode::Char('q') | KeyCode::Esc if state.show_help => {
+                    state.show_help = !state.show_help
+                }
                 KeyCode::Char('q') | KeyCode::Esc => break Ok(()),
                 _ => {}
             }
@@ -70,6 +76,7 @@ pub struct TuiState {
     nix_store: dix::Store,
     selected_pane: Pane,
     show_debug: bool,
+    show_help: bool,
     render_options: RenderOptions,
     profiles_pane: ProfilesPaneState,
     diff_pane: DiffPaneState,
@@ -86,6 +93,7 @@ impl TuiState {
             nix_store,
             selected_pane: Pane::Profiles,
             show_debug: false,
+            show_help: false,
             render_options: RenderOptions::default(),
             profiles_pane: ProfilesPaneState::new(profile_count),
             diff_pane: DiffPaneState::new(),
@@ -184,6 +192,10 @@ fn render(frame: &mut Frame, state: &mut TuiState) -> Result<()> {
         render_debug_frame(frame, debug, state);
     }
 
+    if state.show_help {
+        render_help_popup(frame);
+    }
+
     Ok(())
 }
 
@@ -254,4 +266,36 @@ fn render_debug_frame(frame: &mut Frame, area: Rect, state: &mut TuiState) {
     debug_text.push_line(format!("Diff cache size: {}", state.diff_cache.len(),));
 
     frame.render_widget(debug_text, block.inner(area));
+}
+
+fn render_help_popup(frame: &mut Frame) {
+    let popup = Block::bordered().title("Help");
+
+    let lines = vec![
+        "GLOBAL".to_line().dim(),
+        "↑/k               up".into(),
+        "↓/j               down".into(),
+        "<home>/g          select first".into(),
+        "<end>/G           select last".into(),
+        "←/<tab>/h         previous pane".into(),
+        "→/<shift-tab>/l   next pane".into(),
+        "<esc>/q           quit/dismiss popup".into(),
+        Line::default(),
+        "PROFILES".to_line().dim(),
+        "<space>   toggle pinned old profile".into(),
+        Line::default(),
+        "DIFF".to_line().dim(),
+        "f   toggle full diff view".into(),
+    ];
+    // TODO)) Status indicator explanation - https://github.com/manic-systems/dix/issues/150
+
+    let text = Text::from(lines);
+    let area = frame.area().centered(
+        Constraint::Max(text.width() as u16 + 2),
+        Constraint::Max(text.height() as u16 + 2),
+    );
+
+    frame.render_widget(Clear, area);
+    frame.render_widget(&popup, area);
+    frame.render_widget(text, popup.inner(area));
 }
