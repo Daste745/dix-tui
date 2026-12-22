@@ -182,7 +182,7 @@ checksum = "04213a1abd12e85e21c6def9b89f51fd2bec6a6e67940fd78e3a0a3d7ec3ebb0"
 dependencies = [
  "diff",
  "misstep",
- "pound",
+ "pound 0.5.3",
  "rusqlite",
  "serde",
  "serde_json",
@@ -200,6 +200,7 @@ dependencies = [
  "itertools 0.16.0",
  "lru 0.19.2",
  "misstep",
+ "pound 0.6.2",
  "ratatui",
  "size",
 ]
@@ -587,7 +588,16 @@ version = "0.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c06bd2a1140980d23b04ea62a07b30da7df5417bb832ac4749e0c3ad4066f281"
 dependencies = [
- "pound-derive",
+ "pound-derive 0.5.3",
+]
+
+[[package]]
+name = "pound"
+version = "0.6.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5e4e8d595902bbb5b30a7acd0c045b9b4fea61dae328e1357fbb983a1413128d"
+dependencies = [
+ "pound-derive 0.6.2",
 ]
 
 [[package]]
@@ -596,7 +606,16 @@ version = "0.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "37d2307011053732b9459483830ed2997170558d337c14200ae18359c7bd020a"
 dependencies = [
- "pound-derive-impl",
+ "pound-derive-impl 0.5.3",
+]
+
+[[package]]
+name = "pound-derive"
+version = "0.6.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "56a6c25019e7e4af215115fb3901c3633297d6f97449791a8538663552b3bad9"
+dependencies = [
+ "pound-derive-impl 0.6.2",
 ]
 
 [[package]]
@@ -604,6 +623,17 @@ name = "pound-derive-impl"
 version = "0.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7391baa0fd91ec32c749babe4061044d364e1c6769de748330367b40c5962a8c"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "venial",
+]
+
+[[package]]
+name = "pound-derive-impl"
+version = "0.6.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2b01491891205884b864971b4f14bfcc93d411441cc94630e97a3eaa22748407"
 dependencies = [
  "proc-macro2",
  "quote",

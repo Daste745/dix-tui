@@ -1,6 +1,7 @@
 use std::fs;
 
 use misstep::Result;
+use pound::Parse;
 
 use crate::profile::Profile;
 
@@ -9,9 +10,14 @@ mod profile;
 mod tui;
 mod widgets;
 
+#[derive(Parse)]
+struct Cli {}
+
 const PROFILES_DIR: &str = "/nix/var/nix/profiles";
 
 fn main() -> Result<()> {
+    let _ = Cli::parse();
+
     let paths = fs::read_dir(PROFILES_DIR)?;
     let mut profiles: Vec<Profile> = paths
         .flatten()

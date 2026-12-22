@@ -3,6 +3,7 @@
   pkg-config,
   rustPlatform,
   sqlite,
+  versionCheckHook,
   rev ? "dirty",
 }:
 let
@@ -30,6 +31,9 @@ rustPlatform.buildRustPackage {
 
   nativeBuildInputs = [ pkg-config ];
   buildInputs = [ sqlite ];
+
+  doInstallCheck = true;
+  nativeInstallCheckInputs = [ versionCheckHook ];
 
   meta = {
     description = "TUI for diffing nix systems";
